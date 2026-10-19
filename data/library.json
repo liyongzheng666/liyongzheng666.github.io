@@ -34,6 +34,13 @@
       "title": "研究资料",
       "summary": "AIwithCAD 赛道研判、论文与开源资料的整理。",
       "label": "资料整理"
+    },
+    {
+      "id": "geometry-research",
+      "number": "06",
+      "title": "几何算法调研集",
+      "summary": "围绕 OCCT 与几何内核，整理接口原理、使用步骤、可复现实验与适用边界。",
+      "label": "几何工程"
     }
   ],
   "projects": [
@@ -167,6 +174,14 @@
       "description": "汇集 AI 与 CAD 的公司、论文和开源方向资料，记录个人研究与观察。",
       "kind": "研究资料",
       "url": "https://www.goudanx.top/AIwithCaD/"
+    },
+    {
+      "id": "brepfill-compatible-wires",
+      "topic": "geometry-research",
+      "title": "空间曲线调向：BRepFill_CompatibleWires",
+      "description": "从空间边反向的实测图例入手，理解 Wire 兼容处理、C++ 调用、结果检查与算法边界。",
+      "kind": "OCCT 接口教程 · 配图与复现代码",
+      "url": "/geometry-research/brepfill-compatible-wires/"
     }
   ]
 }

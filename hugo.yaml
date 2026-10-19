@@ -13,22 +13,25 @@ menu:
     - name: AI Harness
       pageRef: /ai-cad
       weight: 2
+    - name: 几何算法调研集
+      pageRef: /geometry-research
+      weight: 3
     - name: 内容目录
       pageRef: /projects
-      weight: 3
+      weight: 4
     - name: 文章
       pageRef: /blog
-      weight: 4
+      weight: 5
     - name: 关于
       pageRef: /about
-      weight: 5
-    - name: 搜索
       weight: 6
+    - name: 搜索
+      weight: 7
       params:
         type: search
     - name: GitHub
       url: "https://github.com/liyongzheng666"
-      weight: 7
+      weight: 8
       params:
         icon: github
 params:

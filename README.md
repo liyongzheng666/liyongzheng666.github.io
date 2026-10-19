@@ -25,7 +25,7 @@ hugo server --disableFastRender
 | 全站导航与站点信息 | `hugo.yaml` |
 | 共用样式 | `assets/css/custom.css` |
 
-文章 front matter 的 `topic` 使用 `ai-cad`、`algorithms`、`tooling`、`english`（个人能力提升）或 `research`（研究资料）。专题会自动收录相应文章；近期文章与目录数量由内容生成。独立项目在统一清单维护一次，首页和专题复用。
+文章 front matter 的 `topic` 使用 `ai-cad`、`algorithms`、`tooling`、`english`（个人能力提升）、`research`（研究资料）或 `geometry-research`（几何算法调研集）。专题会自动收录相应文章；近期文章与目录数量由内容生成。独立项目在统一清单维护一次，首页和专题复用。
 
 AIwithCaD 提供独立研判站的直接阅读入口，其页面和源码在独立项目维护。刷题与背包静态应用保留原 URL。
 

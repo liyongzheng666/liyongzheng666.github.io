@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OCCT BRepFill_CompatibleWires 配图使用教程 · 几何算法调研集</title>
+<meta name="description" content="从两条反向空间边出发，学习 BRepFill_CompatibleWires 的输入、调用、参数、方向验证、拆边映射与失败处理，附真实运行图例、C++ 示例和 BREP 数据。">
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--paper:#fff;--text:#1c293c;--muted:#55647a;--line:#dce3ed;--accent:#1559a6;--code:#edf2f8;--soft:#e9f2fc}
+@media(prefers-color-scheme:dark){:root{--bg:#111720;--paper:#182230;--text:#e5edf7;--muted:#b3c1d4;--line:#334357;--accent:#8fc2ff;--code:#111a26;--soft:#20354e}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:22px}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}a:hover{text-decoration-thickness:2px}.site-header{max-width:1260px;margin:auto;padding:22px 28px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}.site-header .brand{font-weight:650;color:var(--text);text-decoration:none}.site-header .crumb{color:var(--muted);font-size:14px}.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:32px;max-width:1260px;margin:30px auto 64px;padding:0 28px}.toc{align-self:start;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;padding-right:12px}.toc strong{display:block;margin-bottom:10px}.toc a{display:block;text-decoration:none;color:var(--muted);font-size:14px;padding:6px 0;line-height:1.6}.toc a:hover{color:var(--accent)}article{min-width:0;background:var(--paper);padding:36px 46px 44px;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 32px #00000006}.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:20px}.meta span{background:var(--soft);padding:3px 9px;border-radius:5px}h1{font-size:32px;line-height:1.45;letter-spacing:-.4px;margin:0 0 22px;overflow-wrap:anywhere}h2{font-size:24px;line-height:1.5;margin:42px 0 16px;padding-top:8px;border-top:1px solid var(--line)}h3{font-size:19px;line-height:1.6;margin:28px 0 12px}p{margin:14px 0}li{margin:6px 0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}pre{max-width:100%;overflow:auto;background:var(--code);padding:18px 20px;border-radius:8px;font-size:14px;line-height:1.75}pre code{font-size:inherit;background:none;padding:0;white-space:pre;overflow-wrap:normal}pre:focus{outline:2px solid var(--accent);outline-offset:2px}.table-wrap{max-width:100%;overflow:auto;margin:20px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:11px 12px;border:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{background:var(--code);font-weight:600}img{max-width:100%;height:auto;display:block;margin:22px auto;background:#fff;border-radius:6px}blockquote{border-left:3px solid var(--accent);margin:20px 0;padding:4px 18px;color:var(--muted)}.footer{font-size:13px;color:var(--muted);margin-top:38px;padding-top:18px;border-top:1px solid var(--line)}.download{margin:0 0 26px;padding:12px 16px;border-left:3px solid var(--accent);background:var(--soft);font-size:14px}.download a{margin-right:16px}.mobile-toc{display:none}
+@media(max-width:1050px){.layout{grid-template-columns:190px minmax(0,1fr);gap:22px;padding:0 20px}article{padding:28px}.site-header{padding:18px 20px}h1{font-size:28px}}
+@media(max-width:760px){.layout{display:block;margin:20px auto;padding:0 14px}.toc{display:none}article{padding:24px 20px;border-radius:8px}.mobile-toc{display:block;margin-bottom:24px;padding:12px 14px;background:var(--code);border-radius:6px}.mobile-toc a{display:block;margin:7px 0;font-size:14px}.mobile-toc summary{font-weight:600}.site-header{padding:16px}h1{font-size:26px}h2{font-size:22px}pre{padding:14px;font-size:12px}table{font-size:13px}th,td{padding:8px}.download a{display:block;margin:4px 0}}
+@media print{body{background:white;color:#111;font-size:11pt}.site-header,.toc,.mobile-toc,.download{display:none}.layout{display:block;margin:0;padding:0}article{border:0;padding:0;box-shadow:none}h1{font-size:24pt}h2{font-size:17pt;break-after:avoid}h3{font-size:14pt;break-after:avoid}img,table{break-inside:avoid}pre{white-space:pre-wrap;font-size:8pt}pre code{white-space:pre-wrap}a{color:inherit}img{max-height:220mm;object-fit:contain}}
+</style></head><body>
+<header class="site-header"><a class="brand" href="https://www.goudanx.top/">goudanx</a><a href="https://www.goudanx.top/geometry-research/">几何算法调研集</a><span class="crumb">OCCT · 空间曲线与放样</span></header>
+<div class="layout"><nav class="toc" aria-label="教程目录"><strong>教程目录</strong><a href="#section-1">1 先看接口调整了什么</a><a href="#section-4">2 理解 Curve Edge Wire 和方向</a><a href="#section-8">3 最短调用流程</a><a href="#section-11">4 从几何曲线构造图中的输入</a><a href="#section-12">5 两个参数该怎样设置</a><a href="#section-15">6 输入约束和失败处理</a><a href="#section-19">7 如何正确检查输出中的方向</a><a href="#section-22">8 边被拆分以后怎样找回对应关系</a><a href="#section-23">9 与放样 API 怎样配合</a><a href="#section-24">10 针对整体空间走向应额外做什么</a><a href="#section-25">11 编译运行完整示例</a><a href="#section-30">12 常见问题</a><a href="#section-31">13 参考资料与版本</a></nav><article>
+<div class="meta"><span>OCCT 7.8.1 实跑</span><span>C++17 示例</span><span>2026-10-20</span></div>
+<div class="download"><a href="assets/interactive-example.html">打开交互图例</a><a href="examples/compatible_wires_demo.cxx">查看完整 C++ 示例</a><a href="tutorial.md">Markdown 原文</a><a href="tutorial-bundle.zip">下载教程与示例</a></div>
+<details class="mobile-toc"><summary>展开教程目录</summary><a href="#section-1">1 先看接口调整了什么</a><a href="#section-4">2 理解 Curve Edge Wire 和方向</a><a href="#section-8">3 最短调用流程</a><a href="#section-11">4 从几何曲线构造图中的输入</a><a href="#section-12">5 两个参数该怎样设置</a><a href="#section-15">6 输入约束和失败处理</a><a href="#section-19">7 如何正确检查输出中的方向</a><a href="#section-22">8 边被拆分以后怎样找回对应关系</a><a href="#section-23">9 与放样 API 怎样配合</a><a href="#section-24">10 针对整体空间走向应额外做什么</a><a href="#section-25">11 编译运行完整示例</a><a href="#section-30">12 常见问题</a><a href="#section-31">13 参考资料与版本</a></details>
+<h1>OCCT BRepFill_CompatibleWires 配图使用教程</h1>
+<p><code>BRepFill_CompatibleWires</code> 用来把一组用于放样的 Wire 调整为彼此兼容的截线。它可以处理遍历方向、闭合轮廓的起点，以及必要的边分段对应。对于两条单独的空间边，可以先把每条 Edge 包成单边 Wire，再调用这个接口。</p>
+<p>本教程从两条位置错开、遍历方向相反的空间曲线开始，依次完成建模、调向、读取输出和结果检查。示例已在 OCCT 7.8.1 上编译运行；接口与分支说明另对照官方 V7_9_0 源码。使用其他版本时，以对应版本的头文件和实际结果为准。</p>
+<p>需要始终区分：<strong>接口能完成放样截线的兼容处理，但 <code>IsDone()</code> 不能作为任意两条空间曲线整段同向的证明。</strong></p>
+<h2 id="section-1">1 先看接口调整了什么</h2>
+<p><picture><source media="(max-width: 600px)" srcset="assets/curve-orientation-mobile.png"/><img alt="两条空间边调用 BRepFill_CompatibleWires 前后对比" height="1000" loading="eager" src="assets/curve-orientation-before-after.png" width="1472"/></picture></p>
+<p>蓝色边 A 的方向为左端到右端；橙色边 B 初始方向为右端到左端。两条曲线的形状相同，但 B 在空间中平移了一段距离。调用接口后，B 的起点和终点在遍历意义上交换，箭头与 A 一致，曲线的几何形状和位置保持不变。</p>
+<p>图中小圆点表示起点，方点表示终点，大圆点表示当前行进位置。虚线只示意相同遍历进度之间的连接关系，不是接口生成的曲面，也不是实际放样后的边界网格。</p>
+<p><a href="assets/interactive-example.html">打开可独立使用的交互图例</a>。可以切换空间斜视、XY 俯视和 XZ 正视，也可以拖动行进滑块。图例按归一化参数推进，未宣称按弧长匀速；本例两条曲线同形且同参数化，因此便于直接对照。</p>
+<h3 id="section-2">1.1 本例的输入</h3>
+<p>A 为非平面的三次 Bézier 曲线，四个控制点如下：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>控制点</th>
+<th style="text-align:right">X</th>
+<th style="text-align:right">Y</th>
+<th style="text-align:right">Z</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0</td>
+<td style="text-align:right">-5.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+</tr>
+<tr>
+<td>P1</td>
+<td style="text-align:right">-2.5</td>
+<td style="text-align:right">4.2</td>
+<td style="text-align:right">1.8</td>
+</tr>
+<tr>
+<td>P2</td>
+<td style="text-align:right">2.5</td>
+<td style="text-align:right">-4.2</td>
+<td style="text-align:right">-1.2</td>
+</tr>
+<tr>
+<td>P3</td>
+<td style="text-align:right">5.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.8</td>
+</tr>
+</tbody>
+</table></div>
+<p>B 使用相同的控制点形状，整体平移 <code>(0, 4.6, 3.0)</code>，再把对应 Edge 设为 <code>REVERSED</code>。模型坐标单位由应用约定；接口本身没有给这些数值附加毫米或米的单位。</p>
+<h3 id="section-3">1.2 实际运行结果</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>结果</th>
+<th>能说明什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IsDone()</code></td>
+<td><code>true</code></td>
+<td>本次兼容处理完成</td>
+</tr>
+<tr>
+<td>输出 <code>BRepCheck_Analyzer::IsValid()</code></td>
+<td>两条均为 <code>true</code></td>
+<td>输出通过该 BRep 有效性检查</td>
+</tr>
+<tr>
+<td>A 的 Edge 方向</td>
+<td><code>FORWARD → FORWARD</code></td>
+<td>A 在本例中保持原方向</td>
+</tr>
+<tr>
+<td>B 的 Edge 方向</td>
+<td><code>REVERSED → FORWARD</code></td>
+<td>B 被接口反向</td>
+</tr>
+<tr>
+<td>每条 Wire 的边数</td>
+<td><code>1 → 1</code></td>
+<td>本例没有拆边</td>
+</tr>
+<tr>
+<td>对应输入输出 Edge 的 <code>IsSame()</code></td>
+<td><code>true</code></td>
+<td>本例复用了相同 TShape 和 Location</td>
+</tr>
+<tr>
+<td>201 点采样集的最大双向最近距离</td>
+<td>约 <code>2.14e-15</code></td>
+<td>数值对照中没有可见几何位移</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="results/native-run.log">查看原生运行记录</a>，<a href="results/curve-orientation-data.json">查看实际采样数据</a>。这些结果针对当前这组输入；其他轮廓可能需要改变起点或拆边，不能要求所有调用都保持 Edge 的身份与数量。</p>
+<h2 id="section-4">2 理解 Curve Edge Wire 和方向</h2>
+<h3 id="section-5">2.1 输入为什么必须是 Wire</h3>
+<p><code>Geom_Curve</code> 表示几何曲线，参数递增方向定义了曲线的自然方向。<code>TopoDS_Edge</code> 在几何曲线之上增加了边界、参数范围、位置和拓扑方向。<code>TopoDS_Wire</code> 则把一条或多条 Edge 组织成可遍历的线框。</p>
+<p>这个接口的参数类型虽然是 <code>TopTools_SequenceOfShape</code>，其中每个普通元素仍应当是 <code>TopoDS_Wire</code>。不要因为容器存储的是 Shape，就直接加入 Edge 或 <code>Geom_Curve</code>。<a href="https://github.com/Open-Cascade-SAS/OCCT/blob/V7_9_0/src/BRepFill/BRepFill_CompatibleWires.hxx">接口声明</a></p>
+<pre tabindex="0"><code class="language-text">Geom_Curve
+    ↓ 构造拓扑边
+TopoDS_Edge
+    ↓ 包装成单边线框
+TopoDS_Wire
+    ↓ 按截线顺序加入
+TopTools_SequenceOfShape
+    ↓
+BRepFill_CompatibleWires
+    ↓ Shape()
+处理后的 Wire 序列
+</code></pre>
+<h3 id="section-6">2.2 FORWARD 和 REVERSED 的含义</h3>
+<p>对于普通有向 Edge，<code>FORWARD</code> 表示按底层曲线参数递增方向遍历，<code>REVERSED</code> 表示按参数递减方向遍历。反转拓扑边的方向，通常不需要改变曲线的控制点。</p>
+<p>但两条独立 Edge 都是 <code>FORWARD</code>，并不保证它们在空间中同向：它们各自的底层曲线可以有相反的参数方向。<code>Orientation()</code> 是相对于自身几何表示的标记，不能单独承担两条任意曲线的整体比较。<a href="https://occt3d.com/dev/doc/overview/html/occt_user_guides__modeling_data.html">OCCT 建模数据中的方向概念</a></p>
+<h3 id="section-7">2.3 只反转 Wire 和读取输出的区别</h3>
+<p>不要用输入 Wire 自身的 <code>Orientation()</code> 是否改变来判断接口是否调向成功。算法可能重建外层 Wire，并在其中以相反顺序使用反向的 Edge。应当通过 <code>BRepTools_WireExplorer</code> 查看输出 Wire 实际包含的有向边及遍历顺序。</p>
+<h2 id="section-8">3 最短调用流程</h2>
+<p>假设已经有两条有效的 Edge：<code>edgeA</code> 和 <code>edgeB</code>。</p>
+<pre tabindex="0"><code class="language-cpp">#include &lt;BRepFill_CompatibleWires.hxx&gt;
+#include &lt;BRepBuilderAPI_MakeWire.hxx&gt;
+#include &lt;TopTools_SequenceOfShape.hxx&gt;
+#include &lt;TopoDS.hxx&gt;
+#include &lt;TopoDS_Wire.hxx&gt;
+
+BRepBuilderAPI_MakeWire makeWireA(edgeA);
+BRepBuilderAPI_MakeWire makeWireB(edgeB);
+if (!makeWireA.IsDone() || !makeWireB.IsDone()) {
+    // 输入不能构造成 Wire，先处理输入问题。
+    return;
+}
+
+TopTools_SequenceOfShape sections;
+sections.Append(makeWireA.Wire());
+sections.Append(makeWireB.Wire());
+
+BRepFill_CompatibleWires compatible(sections);
+compatible.Perform();
+
+if (!compatible.IsDone()) {
+    const auto status = compatible.GetStatus();
+    // 记录 status，本次不继续使用输出。
+    return;
+}
+
+// 复制序列，避免持有对算法对象内部序列的长期引用。
+TopTools_SequenceOfShape adjusted = compatible.Shape();
+TopoDS_Wire outputA = TopoDS::Wire(adjusted.Value(1));
+TopoDS_Wire outputB = TopoDS::Wire(adjusted.Value(2));
+</code></pre>
+<p>这个片段放在已有的业务函数内使用。它展示正常调用顺序；程序边界仍应处理 <code>Standard_Failure</code>。完整程序见<a href="examples/compatible_wires_demo.cxx">可编译示例</a>。</p>
+<p>按以下顺序理解每一步：先把 Edge 组织成 Wire，再执行兼容处理，确认状态，最后采用 <code>Shape()</code> 返回的 Wire。后续如果仍使用旧输入，就不会采用接口产生的调整结果。</p>
+<h3 id="section-9">3.1 多条截线应按实际位置顺序加入</h3>
+<p>对于 <code>wire0、wire1、wire2</code>，应按期望的放样推进顺序加入容器。接口不负责自动把一组打乱的空间截线排序。开口 Wire 的方向匹配从第一条有效截线开始，逐步参考前一条已处理的截线；不要假设每条都独立对照最初的第一条。<a href="https://github.com/Open-Cascade-SAS/OCCT/blob/V7_9_0/src/BRepFill/BRepFill_CompatibleWires.cxx">兼容处理实现</a></p>
+<h3 id="section-10">3.2 重新使用对象时先 Init</h3>
+<pre tabindex="0"><code class="language-cpp">compatible.Init(newSections);
+// 如需自定义参数，在 Init 之后设置。
+compatible.SetPercent(0.01);
+compatible.Perform();
+</code></pre>
+<p>重新初始化会清理内部映射，并重设内部参数。不要对同一对象无条件连续调用 <code>Perform()</code> 来尝试不同配置；更清楚的做法是重新 <code>Init</code>，或者为每次尝试创建一个新对象。</p>
+<h2 id="section-11">4 从几何曲线构造图中的输入</h2>
+<p>下面的片段解释图例最关键的输入构造。控制点保存在 <code>TColgp_Array1OfPnt</code> 中，两个 Bézier 对象使用相同的形状，B 仅增加平移。</p>
+<pre tabindex="0"><code class="language-cpp">TColgp_Array1OfPnt polesA(1, 4), polesB(1, 4);
+polesA(1) = gp_Pnt(-5.0,  0.0,  0.0);
+polesA(2) = gp_Pnt(-2.5,  4.2,  1.8);
+polesA(3) = gp_Pnt( 2.5, -4.2, -1.2);
+polesA(4) = gp_Pnt( 5.0,  0.0,  0.8);
+for (int i = 1; i &lt;= 4; ++i) {
+    polesB(i) = polesA(i).Translated(gp_Vec(0.0, 4.6, 3.0));
+}
+
+Handle(Geom_BezierCurve) curveA = new Geom_BezierCurve(polesA);
+Handle(Geom_BezierCurve) curveB = new Geom_BezierCurve(polesB);
+
+BRepBuilderAPI_MakeEdge makeA(curveA), makeB(curveB);
+if (!makeA.IsDone() || !makeB.IsDone()) {
+    return;
+}
+TopoDS_Edge edgeA = makeA.Edge();
+TopoDS_Edge edgeB = makeB.Edge();
+edgeB.Reverse();
+</code></pre>
+<p>最后一行只是在调用前故意准备一个反向输入。<strong>从 <code>Perform()</code> 读出结果之后，示例没有再人工反向输出 B。</strong> 因而图中的方向变化来自接口的实际返回结果。</p>
+<p>如果已经拿到 <code>TopoDS_Edge</code>，直接从第 3 节开始。如果拿到的是裁剪曲线，还需要保证构造 Edge 时采用了正确的有效参数范围；不要把无限直线或无界参数区间直接代入有限曲线的采样逻辑。</p>
+<h2 id="section-12">5 两个参数该怎样设置</h2>
+<h3 id="section-13">5.1 Perform 的 WithRotation</h3>
+<pre tabindex="0"><code class="language-cpp">compatible.Perform(Standard_True);  // 默认调用方式
+compatible.Perform(Standard_False); // 不应解读为禁止所有旋转或禁止反向
+</code></pre>
+<p><code>WithRotation</code> 参与特定闭合轮廓极坐标匹配分支中的临时坐标比较。源码对比较点做变换，帮助寻找轮廓对应关系；它不是把输出曲线整体搬动或旋转的通用开关。<a href="https://github.com/Open-Cascade-SAS/OCCT/blob/V7_9_0/src/BRepFill/BRepFill_CompatibleWires.cxx">兼容处理实现</a></p>
+<p>尤其需要注意：<code>false</code> 仍不表示完全不做比较坐标的旋转，也不阻止算法调整遍历方向。开口 Wire 的 <code>SearchOrigin</code> 分支没有使用这个参数。图例用的是默认 <code>Perform()</code>；改变这个参数，不应被当作修复所有错误调向的办法。</p>
+<h3 id="section-14">5.2 SetPercent 不是全局精度</h3>
+<pre tabindex="0"><code class="language-cpp">compatible.SetPercent(0.01);
+</code></pre>
+<p>这个值用于某些闭合轮廓对应与拆边判断，影响候选位置是否靠近现有端点的参数比例阈值。它不是“允许百分之一的曲线形状误差”，也不是曲线同向比较的角度容差。<a href="https://github.com/Open-Cascade-SAS/OCCT/blob/V7_9_0/src/BRepFill/BRepFill_CompatibleWires.hxx">接口声明</a>、<a href="https://github.com/Open-Cascade-SAS/OCCT/blob/V7_9_0/src/BRepFill/BRepFill_CompatibleWires.cxx">兼容处理实现</a></p>
+<p>在本次核查版本中，需要区分两种默认行为：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>写法</th>
+<th style="text-align:right">对应值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>构造或 <code>Init</code> 后不调用 <code>SetPercent</code></td>
+<td style="text-align:right">内部初始值为 <code>0.1</code></td>
+</tr>
+<tr>
+<td>调用无参 <code>SetPercent()</code></td>
+<td style="text-align:right">C++ 缺省实参为 <code>0.01</code></td>
+</tr>
+<tr>
+<td>调用 <code>SetPercent(0.02)</code></td>
+<td style="text-align:right">显式请求 <code>0.02</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>有效设置范围为 <code>0 &lt; percent &lt; 1</code>。超出范围的传参在该实现中被忽略，因此业务层应自行拒绝错误配置。入门示例保持默认行为，以便复现已运行的图例；需要比较参数效果时，应在同一组输入上重新初始化后逐次尝试并检查结果。</p>
+<h2 id="section-15">6 输入约束和失败处理</h2>
+<h3 id="section-16">6.1 调用前应检查哪些输入</h3>
+<p>普通使用场景应保证至少有两条有效截线，每个元素都是非空、连通并且能正确遍历的 Wire；非退化 Edge 应有可用的 3D 曲线。数量、空输入和不合法的拓扑不能指望由该类全面自动诊断。</p>
+<p>常规非退化截线应当全部开口或全部闭合。一个开口线框和一个闭合线框混用，会产生拓扑不一致。首尾退化点截线是放样中的特殊情况：底层类用退化 Edge 组成的 Wire 表达，不能直接把 <code>TopoDS_Vertex</code> 放进序列。首次集成建议先使用普通截线，点截线优先通过更高层放样 API 的专用接口处理。</p>
+<p>输入不要求全部处在同一个平面。当前图例正是非平面曲线；但强对称、退化、自交或很复杂的空间截线仍可能让对应关系不稳定，应在使用前单独验证。</p>
+<h3 id="section-17">6.2 使用 IsDone 和 GetStatus</h3>
+<p><code>GetStatus()</code> 使用共用的 <code>BRepFill_ThruSectionErrorStatus</code> 枚举。<a href="https://github.com/Open-Cascade-SAS/OCCT/blob/V7_9_0/src/BRepFill/BRepFill_ThruSectionErrorStatus.hxx">状态定义</a></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>状态后缀</th>
+<th>含义及处理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Done</code></td>
+<td>兼容处理完成，继续检查输出</td>
+</tr>
+<tr>
+<td><code>NotDone</code></td>
+<td>尚未成功完成处理</td>
+</tr>
+<tr>
+<td><code>NotSameTopology</code></td>
+<td>检查普通截线是否混合了开口和闭合</td>
+</tr>
+<tr>
+<td><code>ProfilesInconsistent</code></td>
+<td>截线对应不一致，检查轮廓组织方式</td>
+</tr>
+<tr>
+<td><code>Failed</code></td>
+<td>处理失败，保存输入以便定位</td>
+</tr>
+<tr>
+<td><code>WrongUsage</code></td>
+<td>共用枚举中的点截线用法错误状态</td>
+</tr>
+<tr>
+<td><code>Null3DCurve</code></td>
+<td>共用枚举中的缺少 3D 曲线状态</td>
+</tr>
+</tbody>
+</table></div>
+<p>共用枚举列出这些值，不表示所有非法输入都一定被本类转换为相应状态；某些问题可能直接抛出 <code>Standard_Failure</code>。建议在应用边界保留异常日志和输入 BREP。</p>
+<h3 id="section-18">6.3 一个已运行的失败例子</h3>
+<p>随教程提供的<a href="examples/incompatible_topology_demo.cxx">拓扑不一致示例</a>把一个开口线段 Wire 与一个闭合圆 Wire 传给接口，实际输出为：</p>
+<pre tabindex="0"><code class="language-text">IsDone=false; NotSameTopology=true
+</code></pre>
+<p>这时应停止后续使用，并修正截线组织方式。不要忽略状态后直接取 <code>Shape()</code>；该访问函数自身不能代替状态检查。<a href="results/mixed-topology-run.log">失败例子的运行记录</a></p>
+<h2 id="section-19">7 如何正确检查输出中的方向</h2>
+<h3 id="section-20">7.1 遍历输出 Wire</h3>
+<pre tabindex="0"><code class="language-cpp">#include &lt;BRepTools_WireExplorer.hxx&gt;
+
+for (BRepTools_WireExplorer it(outputB); it.More(); it.Next()) {
+    const TopoDS_Edge&amp; edge = it.Current();
+    const TopAbs_Orientation orientation = edge.Orientation();
+    // 这里得到的是该边在输出 Wire 中实际使用的方向。
+}
+</code></pre>
+<p>对于图例这种“输入、输出仍是同一条未拆分 Edge”的情况，可以先确认 <code>inputEdge.IsSame(outputEdge)</code>，再比较 <code>Orientation()</code> 是否相反。<code>IsSame()</code> 不检查方向；<code>IsEqual()</code> 还会检查方向。不要把这个局部技巧推广为拆边、多段或任意独立曲线的整体判向方法。</p>
+<h3 id="section-21">7.2 采样和切向必须考虑拓扑方向</h3>
+<p><code>BRepAdaptor_Curve</code> 处理几何曲线与位置，但使用参数递增采样时仍需自己考虑 Edge 的遍历方向。图例中采用：</p>
+<pre tabindex="0"><code class="language-cpp">BRepAdaptor_Curve curve(edge);
+double fraction = progress; // 0 到 1
+if (edge.Orientation() == TopAbs_REVERSED) {
+    fraction = 1.0 - fraction;
+}
+double u = curve.FirstParameter()
+         + fraction * (curve.LastParameter() - curve.FirstParameter());
+gp_Pnt point = curve.Value(u);
+</code></pre>
+<p>如果还要求沿遍历方向的切向，求 <code>D1</code> 后对 <code>REVERSED</code> Edge 反转导数向量。尖点或零导数处不能强行构造 <code>gp_Dir</code>，应选择有定义的单侧方向，或把该位置标记为不可判定。</p>
+<p>对于多段 Wire，还应沿连接次序处理每个分段。本例中的 201 点是绘图采样，不是严格证明整条曲线相同的连续区间检验。</p>
+<h2 id="section-22">8 边被拆分以后怎样找回对应关系</h2>
+<pre tabindex="0"><code class="language-cpp">#include &lt;TopTools_ListIteratorOfListOfShape.hxx&gt;
+
+const TopTools_ListOfShape&amp; generated = compatible.GeneratedShapes(inputEdge);
+for (TopTools_ListIteratorOfListOfShape it(generated); it.More(); it.Next()) {
+    TopoDS_Edge piece = TopoDS::Edge(it.Value());
+    // piece 是从 inputEdge 派生或沿用的结果边。
+}
+</code></pre>
+<p><code>GeneratedShapes(inputEdge)</code> 查询一条原边的派生边；<code>Generated()</code> 提供整张映射。列表未必只有一条，未绑定的原边可能返回空列表。不要假设列表中存储的方向、顺序，就等于结果 Wire 中的实际遍历方向。</p>
+<p>如果需要给结果边着色、标注或关联业务属性，应结合派生映射和输出 Wire 的实际边出现位置进行匹配。算法对象销毁或重新 <code>Init</code> 前，要复制后续仍需使用的序列或映射；其中的 Shape 仍按 OCCT 的共享拓扑机制工作，并非自动深拷贝。</p>
+<h2 id="section-23">9 与放样 API 怎样配合</h2>
+<p>如果最终目的就是生成放样曲面或实体，可以使用 <code>BRepOffsetAPI_ThruSections</code> 的兼容处理开关。该高层 API 内部会在相应流程中使用本类。<a href="https://github.com/Open-Cascade-SAS/OCCT/blob/V7_9_0/src/BRepOffsetAPI/BRepOffsetAPI_ThruSections.cxx">高层 API 实现</a></p>
+<pre tabindex="0"><code class="language-cpp">BRepOffsetAPI_ThruSections loft(Standard_False, Standard_False);
+loft.CheckCompatibility(Standard_True);
+loft.AddWire(wireA);
+loft.AddWire(wireB);
+loft.Build();
+if (!loft.IsDone()) {
+    return;
+}
+TopoDS_Shape result = loft.Shape();
+</code></pre>
+<p>这个片段表示高层集成方式，未作为本教程的放样结果样例运行。使用它时仍需检查生成结果、预期边界及是否发生扭转。</p>
+<p>如果已经单独调用 <code>BRepFill_CompatibleWires</code> 并人工确认输出对应关系，希望后续放样直接采用这些结果，可以在确认版本与业务约束后考虑关闭高层的重复兼容处理；关闭之后，输入兼容性由调用方承担。不要同时把“自动兼容”和“已验证符合具体构造意图”混为一谈。</p>
+<h2 id="section-24">10 针对整体空间走向应额外做什么</h2>
+<p>本接口解决的是放样截线的兼容问题。开口分支的定向规则仍主要依赖首尾信息；闭合分支通过轮廓点列等信息建立有限的对应。两条任意异位空间曲线若有内部回环、局部反向或形状差异，不能仅凭 <code>IsDone()</code> 判定它们全程同向。</p>
+<p>如果业务要求的是“沿整段路径的走向是否一致”，应在接口之外定义全路径比较：保持世界坐标朝向、按需要消除平移，覆盖整段自适应采样，分别比较正序和逆序的有序匹配，并检查局部方向和匹配歧义。可以采用保留路径顺序的 Fréchet 匹配作为基础，同时设置几何误差、角度偏差及正反方案差距的阈值。<a href="https://doc.cgal.org/6.1/Frechet_distance/index.html">Fréchet 距离说明</a></p>
+<p>结果应保留 <code>同向 / 反向 / 不可判定</code> 三种状态。两种匹配都差或几乎难以区分时，不强行选较小者。闭合曲线还需处理起点相位，自交曲线需处理多解。这个额外判定方案尚未在本教程中实现，不能把已有的调向图例当作其验证结果。</p>
+<h2 id="section-25">11 编译运行完整示例</h2>
+<h3 id="section-26">11.1 文件组织</h3>
+<pre tabindex="0"><code class="language-text">BRepFill_CompatibleWires-tutorial/
+├── tutorial.html
+├── tutorial.md
+├── assets/
+│   ├── curve-orientation-before-after.png
+│   └── interactive-example.html
+├── examples/
+│   ├── CMakeLists.txt
+│   ├── compatible_wires_demo.cxx
+│   └── incompatible_topology_demo.cxx
+└── results/
+    ├── native-run.log
+    ├── mixed-topology-run.log
+    ├── curve-orientation-data.json
+    └── 四个输入输出 BREP 文件
+</code></pre>
+<p><a href="tutorial-bundle.zip">下载完整教程与示例包</a>，或单独查看 <a href="examples/CMakeLists.txt">CMake 配置</a>。</p>
+<h3 id="section-27">11.2 构建</h3>
+<p>需要已安装的 OCCT C++ 开发环境、CMake 和支持 C++17 的编译器。在教程目录执行：</p>
+<pre tabindex="0"><code class="language-sh">cmake -S examples -B build \
+  -DOpenCASCADE_DIR="/path/to/occt/lib/cmake/opencascade" \
+  -DCMAKE_BUILD_TYPE=Debug
+cmake --build build --parallel 2
+</code></pre>
+<p>把示例路径替换为本机 <code>OpenCASCADEConfig.cmake</code> 所在目录。提供的 CMake 配置采用 OCCT 7.8.1 安装导出的 toolkit 目标名；其他安装包可能使用不同的目标命名方式，需要按其导出配置调整。</p>
+<h3 id="section-28">11.3 运行</h3>
+<pre tabindex="0"><code class="language-sh">./build/compatible_wires_demo run-results
+./build/incompatible_topology_demo
+</code></pre>
+<p>第一条命令会自动创建 <code>run-results</code>，写入采样 JSON 和四个 BREP 文件。Windows 多配置生成器的可执行文件通常位于 <code>build/Debug/</code>，并带 <code>.exe</code> 后缀；运行时还要保证 OCCT 动态库及其依赖位于程序可搜索的路径。</p>
+<p>本次实际构建运行记录如下：</p>
+<pre tabindex="0"><code class="language-text">OCCT 7.8.1
+IsDone=true, valid=true
+A FORWARD -&gt; FORWARD
+B REVERSED -&gt; FORWARD
+SameEdgeTShapes=true
+Edges A 1 -&gt; 1; B 1 -&gt; 1
+Demo chord dot=-1 -&gt; 1
+Sampled geometry displacement=2.14132e-15
+</code></pre>
+<p><code>Demo chord dot</code> 仅用于当前已知平移同形样例的检查，不能移作一般曲线的整体判向逻辑。</p>
+<h3 id="section-29">11.4 最小接入检查</h3>
+<p>第一次替换为自己的模型时，保存输入与输出 BREP，画出按输出拓扑方向生成的箭头，再检查边数、派生映射、BRep 有效性和预期对应关系。若最终用于放样，还应检查实际生成的曲面或实体；这些检查分别对应不同结果，不能互相替代。</p>
+<h2 id="section-30">12 常见问题</h2>
+<p><strong>已经调用成功，画面为什么没有变化？</strong> 可能仍在显示输入 Wire，也可能只画了曲线轮廓而未显示方向。采用 <code>Shape()</code> 返回的 Wire，并显示有向箭头。</p>
+<p><strong>两条 Edge 都是 FORWARD，为什么方向仍可能相反？</strong> 两条曲线各自的参数方向不同。枚举值只相对于各自的底层几何定义。</p>
+<p><strong>设置 Perform(false) 后为什么仍发生反向？</strong> 这个参数不禁止调整遍历方向，开口定向分支也不使用它。</p>
+<p><strong>能否只给两条 Edge？</strong> 先各自构造成单边 Wire，再加入序列；不要把 Edge 直接作为序列元素。</p>
+<p><strong>为什么有些结果不再 IsSame？</strong> 算法可能拆边或重建拓扑，应查看派生映射，而不是仅依赖原边身份。</p>
+<p><strong>输出有效，是否表示没有扭转、整体同向？</strong> BRep 有效性、兼容算法状态和符合业务构造意图是不同的检查。需要分别验证。</p>
+<p><strong>能否拿本接口自动修复任何空间曲线的方向？</strong> 适合把预计可对应的放样截线调整为兼容输入；对于任意曲线的全程方向判断，应另外实现明确的判定规则。</p>
+<h2 id="section-31">13 参考资料与版本</h2>
+<ul>
+<li><a href="https://github.com/Open-Cascade-SAS/OCCT/blob/V7_9_0/src/BRepFill/BRepFill_CompatibleWires.hxx">接口声明 V7_9_0</a>：输入输出、参数和映射接口。</li>
+<li><a href="https://github.com/Open-Cascade-SAS/OCCT/blob/V7_9_0/src/BRepFill/BRepFill_CompatibleWires.cxx">算法实现 V7_9_0</a>：开闭分支、方向匹配和参数处理。</li>
+<li><a href="https://github.com/Open-Cascade-SAS/OCCT/blob/V7_9_0/src/BRepFill/BRepFill_ThruSectionErrorStatus.hxx">共用错误状态 V7_9_0</a>：状态枚举。</li>
+<li><a href="https://github.com/Open-Cascade-SAS/OCCT/blob/V7_9_0/src/BRepOffsetAPI/BRepOffsetAPI_ThruSections.cxx">BRepOffsetAPI_ThruSections 实现 V7_9_0</a>：高层放样与本类的关系。</li>
+<li><a href="https://occt3d.com/dev/doc/overview/html/occt_user_guides__modeling_data.html">OCCT 建模数据文档</a>：拓扑方向与几何参数方向。</li>
+<li><a href="https://doc.cgal.org/6.1/Frechet_distance/index.html">CGAL Fréchet 距离说明</a>：保持路径顺序的曲线比较背景。</li>
+</ul>
+<p>实跑环境为本机 OCCT 7.8.1。图例、成功样例、开闭混合失败样例均已执行；高层放样片段、任意曲线整体判向方案及其他版本行为不在本次运行验证范围内。</p>
+
+<div class="footer">几何算法调研集 · OCCT BRepFill_CompatibleWires 使用教程。配图对应真实输入输出；具体运行记录和验证范围见正文。</div>
+</article></div></body></html>

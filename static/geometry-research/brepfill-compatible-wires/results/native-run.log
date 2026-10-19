@@ -1,0 +1,8 @@
+OCCT 7.8.1
+IsDone=true, valid=true
+A FORWARD -> FORWARD
+B REVERSED -> FORWARD
+SameEdgeTShapes=true
+Edges A 1 -> 1; B 1 -> 1
+Demo chord dot=-1 -> 1
+Sampled geometry displacement=2.14132e-15
