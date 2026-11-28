@@ -76,6 +76,16 @@
       "featured": true
     },
     {
+      "id": "filletbench-astra",
+      "topic": "ai-cad",
+      "title": "Astra 双内核圆角实验",
+      "description": "同一个 GPT-6.2-Astra 在 OCC 和 SMLib 两条路径上处理 34 个 CAD 案例。逐项旋转查看几何结果、选边和文件读回。",
+      "kind": "CAD 实验",
+      "url": "/filletbench/experiments/astra-20261123/index.html",
+      "repo": "filletbench",
+      "featured": true
+    },
+    {
       "id": "boolean-lab",
       "topic": "ai-cad",
       "title": "布尔运算对比实验室",
