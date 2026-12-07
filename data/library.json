@@ -58,7 +58,7 @@
     {
       "id": "filletbench",
       "topic": "ai-cad",
-      "title": "倒角基准与盲测实验室（FilletBench）",
+      "title": "圆角基准与盲测实验室（FilletBench）",
       "description": "34 例 / 135 工况 / 270 槽位实测：各自原生格式下 OCC (.brep) 79/103 (76.7%) 胜出 SMLib (.smb) 64/100 (64.0%)，OCC 另有 26 例仅在 STEP 往返丢失精度扣分；Antigravity vs Codex 选边 203/203 打平，构造方案 Antigravity 更强。",
       "kind": "公开测评 · 270 槽位",
       "url": "/filletbench/",
