@@ -11,7 +11,7 @@ tags:
   - Agent
 ---
 
-[打开 FilletBench 3D 基准主站 →](https://www.goudanx.top/filletbench/) · [查看 270 槽位双核 & LLM 盲测对比页 →](https://www.goudanx.top/filletbench/experiments/dual-kernel-eval/) · [GitHub 复现仓库](https://github.com/liyongzheng666/filletbench)
+[打开 FilletBench 一体化对比工作台 →](/filletbench/) · [GitHub 复现仓库](https://github.com/liyongzheng666/filletbench)
 
 ## 一眼看清三大核心实测结论
 
