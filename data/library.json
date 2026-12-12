@@ -192,6 +192,15 @@
       "description": "从空间边反向的实测图例入手，理解 Wire 兼容处理、C++ 调用、结果检查与算法边界。",
       "kind": "OCCT 接口教程 · 配图与复现代码",
       "url": "/geometry-research/brepfill-compatible-wires/"
+    },
+    {
+      "id": "chamfer-10x10-swb1",
+      "topic": "geometry-research",
+      "title": "10×10 曲面倒角算法与 SW 双态跃变完全指南",
+      "description": "从虚拟球心 C、f0–f9 逐条图解到高中级全公式手推：仅换底 3 行让 OCCT 8.0.2 25/25 实测误差 <= 5 nm、0.0002° 复刻 SW 2026 跃变（内置实时交互模拟器）。",
+      "kind": "算法精讲 · 14 张图解 + 互动模拟",
+      "url": "/geometry-research/chamfer-10x10-swb1/",
+      "repo": "OCCT"
     }
   ]
 }
